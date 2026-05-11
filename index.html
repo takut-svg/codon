@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>コドンくじ</title>
+
+<style>
+
+body{
+    font-family: sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
+
+.container{
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.subtitle{
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+#codon{
+    font-size: 72px;
+    letter-spacing: 10px;
+    margin: 20px 0;
+    font-weight: bold;
+    color: #1d4ed8;
+}
+
+.section{
+    margin-top: 30px;
+    text-align: left;
+}
+
+.section h2{
+    font-size: 22px;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 8px;
+}
+
+.box{
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 12px;
+    line-height: 1.7;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+button{
+    margin-top: 25px;
+    font-size: 24px;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+}
+
+button:active{
+    transform: scale(0.98);
+}
+
+.footer{
+    margin-top: 30px;
+    color: #777;
+    font-size: 14px;
+}
+
+/* スマホ最適化 */
+@media(max-width:600px){
+
+    #codon{
+        font-size: 56px;
+        letter-spacing: 6px;
+    }
+
+    .box{
+        font-size: 16px;
+    }
+
+    button{
+        font-size: 22px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>コドンくじ</h1>
+
+<div class="subtitle">
+2026五月祭 東大医学部企画
+</div>
+
+<div id="codon">---</div>
+
+<button onclick="drawCodon()">
+くじを引く
+</button>
+
+<div class="section">
+<h2>アミノ酸</h2>
+<div class="box" id="amino">
+？？？
+</div>
+</div>
+
+<div class="section">
+<h2>コドン解説</h2>
+<div class="box" id="codonInfo">
+？？？
+</div>
+</div>
+
+<div class="footer">
+A / U / G / C からランダムに生成
+</div>
+
+</div>
+
+<script>
+
+const aminoInfo = {
+
+"Phe": "フェニルアラニン：芳香族アミノ酸。疎水性。",
+"Leu": "ロイシン：BCAA。筋代謝に重要。",
+"Ser": "セリン：リン酸化を受けやすい。",
+"Tyr": "チロシン：神経伝達物質前駆体。",
+"Cys": "システイン：ジスルフィド結合を形成。",
+"Trp": "トリプトファン：セロトニン前駆体。",
+"Pro": "プロリン：独特な環状構造。",
+"His": "ヒスチジン：酵素活性中心に多い。",
+"Gln": "グルタミン：窒素輸送に重要。",
+"Arg": "アルギニン：NO合成に関与。",
+"Ile": "イソロイシン：BCAAの一つ。",
+"Met": "メチオニン：翻訳開始コドン。",
+"Thr": "スレオニン：極性アミノ酸。",
+"Asn": "アスパラギン：糖鎖修飾に関与。",
+"Lys": "リシン：ヒストン修飾で重要。",
+"Val": "バリン：BCAAの一つ。",
+"Ala": "アラニン：糖代謝に関与。",
+"Asp": "アスパラギン酸：酸性アミノ酸。",
+"Glu": "グルタミン酸：主要興奮性神経伝達物質。",
+"Gly": "グリシン：最小のアミノ酸。",
+"STOP": "終止コドン：翻訳終了シグナル。"
+};
+
+const codonDescriptions = {
+
+"AUG":"開始コドン。翻訳開始シグナル。",
+"UAA":"終止コドンの一つ。",
+"UAG":"終止コドンの一つ。",
+"UGA":"終止コドンの一つ。",
+
+"UUU":"フェニルアラニンを指定。",
+"UUC":"フェニルアラニンを指定。",
+"GGG":"グリシンを指定。",
+"GCU":"アラニンを指定。",
+"GAA":"グルタミン酸を指定。"
+};
+
+const codonTable = {
+
+"UUU":"Phe","UUC":"Phe",
+"UUA":"Leu","UUG":"Leu",
+
+"UCU":"Ser","UCC":"Ser","UCA":"Ser","UCG":"Ser",
+
+"UAU":"Tyr","UAC":"Tyr",
+"UAA":"STOP","UAG":"STOP",
+
+"UGU":"Cys","UGC":"Cys",
+"UGA":"STOP","UGG":"Trp",
+
+"CUU":"Leu","CUC":"Leu","CUA":"Leu","CUG":"Leu",
+
+"CCU":"Pro","CCC":"Pro","CCA":"Pro","CCG":"Pro",
+
+"CAU":"His","CAC":"His",
+"CAA":"Gln","CAG":"Gln",
+
+"CGU":"Arg","CGC":"Arg","CGA":"Arg","CGG":"Arg",
+
+"AUU":"Ile","AUC":"Ile","AUA":"Ile",
+"AUG":"Met",
+
+"ACU":"Thr","ACC":"Thr","ACA":"Thr","ACG":"Thr",
+
+"AAU":"Asn","AAC":"Asn",
+"AAA":"Lys","AAG":"Lys",
+
+"AGU":"Ser","AGC":"Ser",
+"AGA":"Arg","AGG":"Arg",
+
+"GUU":"Val","GUC":"Val","GUA":"Val","GUG":"Val",
+
+"GCU":"Ala","GCC":"Ala","GCA":"Ala","GCG":"Ala",
+
+"GAU":"Asp","GAC":"Asp",
+"GAA":"Glu","GAG":"Glu",
+
+"GGU":"Gly","GGC":"Gly","GGA":"Gly","GGG":"Gly"
+};
+
+function drawCodon(){
+
+    const bases = ["A","U","G","C"];
+
+    let codon = "";
+
+    for(let i=0;i<3;i++){
+        codon += bases[Math.floor(Math.random()*4)];
+    }
+
+    const amino = codonTable[codon];
+
+    const aminoText =
+        "<b>" + amino + "</b><br><br>" +
+        aminoInfo[amino];
+
+    const codonText =
+        codonDescriptions[codon] ||
+        codon + " は " + amino + " をコードするコドン。";
+
+    document.getElementById("codon").textContent = codon;
+
+    document.getElementById("amino").innerHTML =
+        aminoText;
+
+    document.getElementById("codonInfo").innerHTML =
+        codonText;
+}
+
+</script>
+
+</body>
+</html>
